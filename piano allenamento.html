@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Workout Cristiano">
+  <title>Scheda Cristiano - Programma 4 Settimane</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --kcal: #fb7185;
+      --steps: #a78bfa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+    }
+    header {
+      padding: 16px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .sound-btn {
+      background: #1e293b;
+      color: var(--accent);
+      border: 1px solid #38bdf8;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .sound-btn.muted { color: var(--muted); border-color: #475569; }
+    .badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    /* SELETTORE SETTIMANE */
+    .week-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0 4px;
+    }
+    .week-tab {
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid #334155;
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    .week-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .week-sub {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .timer-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      gap: 6px;
+    }
+    .stats-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .stat-box {
+      border-left: 1px solid #334155;
+      padding-left: 10px;
+    }
+    .stat-box:first-child { border-left: none; padding-left: 0; }
+    .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; }
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .timer-display.ending { color: var(--warn); }
+    .kcal-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--kcal);
+      line-height: 1.1;
+    }
+    .timer-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .timer-btns button {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .steps-card {
+      background: linear-gradient(135deg, #1e293b 0%, #172033 100%);
+      border: 1px solid #4c1d95;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .steps-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .steps-title { font-size: 0.95rem; font-weight: 700; color: var(--steps); }
+    .steps-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .steps-controls input {
+      width: 92px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .step-adj-btn {
+      background: #312e81;
+      color: #e0e7ff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .progress-wrap { margin: 10px 0; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #22c55e);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .steps-summary {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid #334155;
+    }
+    .steps-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .save-day-btn {
+      background: #4c1d95;
+      color: #f5f3ff;
+      border: 1px solid #7c3aed;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .reset-week-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #475569;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+    }
+    .steps-advice {
+      font-size: 0.78rem;
+      color: #c4b5fd;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 14px 0;
+      border: 1px solid #334155;
+    }
+    .card.done { opacity: 0.55; border-color: var(--success); }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .step-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
+    .step-meta { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+    .step-kcal {
+      font-size: 0.78rem;
+      color: var(--kcal);
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.12);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .step-note { font-size: 0.82rem; color: var(--muted); margin: 8px 0 12px; line-height: 1.4; }
+    .anim-box {
+      background: #0b1120;
+      border-radius: 12px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      border: 1px solid #1e293b;
+    }
+    svg { width: 140px; height: 140px; }
+    .sets-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .set-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .set-btn.checked {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
+    .action-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0 14px;
+    }
+    .complete-session-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .reset-all {
+      width: 100%;
+      padding: 12px;
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .history-card {
+      background: #131c31;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0 40px;
+    }
+    .history-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--accent);
+    }
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 0.82rem;
+    }
+    .history-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Workout Cristiano</h1>
+    <div style="font-size:0.78rem; color:var(--muted);">180 cm · <span id="weightLabel">90</span> kg · <span id="weekFocusLabel">Adattamento</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="sound-btn" id="soundToggle" onclick="toggleSound()">Audio ON</button>
+    <span class="badge" onclick="changeWeight()" title="Tocca per aggiornare il peso">90 KG ✎</span>
+  </div>
+</header>
+
+<div class="week-tabs" id="weekTabs"></div>
+
+<div class="timer-bar">
+  <div class="stats-group">
+    <div class="stat-box">
+      <div class="stat-label">Recupero</div>
+      <div class="timer-display" id="timer">00:00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Scheda</div>
+      <div class="kcal-display" id="kcalWorkout">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Tot. Giorno</div>
+      <div class="kcal-display" style="color:var(--success);" id="kcalGrandTotal">0</div>
+    </div>
+  </div>
+  <div class="timer-btns">
+    <button onclick="startTimer(45)">45s</button>
+    <button onclick="startTimer(60)">60s</button>
+    <button onclick="startTimer(90)">90s</button>
+    <button onclick="stopTimer()">Stop</button>
+  </div>
+</div>
+
+<div class="steps-card">
+  <div class="steps-top">
+    <div>
+      <div class="steps-title" id="stepsTitle">Passi Giornalieri (Min. 7.000)</div>
+      <div style="font-size:0.74rem; color:var(--muted);">Obiettivo settimana: <strong id="weeklyTargetLabel">45.000 passi</strong></div>
+    </div>
+    <div class="steps-controls">
+      <button class="step-adj-btn" onclick="adjustSteps(-1000)">-1k</button>
+      <input type="number" id="stepsInput" inputmode="numeric" step="500" min="0" value="0" onchange="setSteps(this.value)">
+      <button class="step-adj-btn" onclick="adjustSteps(1000)">+1k</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="dailyTargetSub">Oggi vs Minimo (7.000)</span>
+      <span id="dailyPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="dailyBar"></div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Totale Settimana (<strong id="weeklyStepsText" style="color:var(--text);">0</strong> / <span id="weeklyTargetNum">45.000</span>)</span>
+      <span id="weeklyPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="weeklyBar"></div></div>
+  </div>
+
+  <div class="steps-summary">
+    <span>Distanza oggi: <strong id="stepsKm" style="color:var(--text);">0.0 km</strong></span>
+    <span>Calorie passi: <strong id="stepsKcal" style="color:var(--steps);">0 kcal</strong></span>
+  </div>
+
+  <div class="steps-actions">
+    <button class="save-day-btn" onclick="archiveTodaySteps()">+ Somma passi oggi alla settimana</button>
+    <button class="reset-week-btn" onclick="resetWeeklySteps()">Azzera passi sett.</button>
+  </div>
+
+  <div class="steps-advice" id="stepsAdvice"></div>
+</div>
+
+<div id="list"></div>
+
+<div class="action-footer">
+  <button class="complete-session-btn" onclick="completeSession()">✓ Registra Seduta Completata nello Storico</button>
+  <button class="reset-all" onclick="resetCurrentSession()">Pulisci Spunte per Nuova Seduta</button>
+</div>
+
+<div class="history-card">
+  <div class="history-title">Riepilogo Progressi (4 Settimane)</div>
+  <div id="historyList"></div>
+</div>
+
+<script>
+// --- PROGRAMMA PROGRESSIVO 4 SETTIMANE ---
+const WEEKS = {
+  1: {
+    name: "Sett. 1", focus: "Adattamento",
+    dailyTarget: 7000, weeklyTarget: 45000,
+    exercises: [
+      { id: 1, title: "1. Cyclette Riscaldamento", meta: "15 min · Rec. 60s", note: "Resistenza bassa, pedalata fluida per attivare le gambe senza affaticare.", sets: ["15 min"], rest: 60, anim: "bike", met: 5.5, minPerSet: 15 },
+      { id: 2, title: "2. Mobilità Braccia", meta: "2 min verticali + 2 min incroci · Rec. 60s", note: "Movimenti ampi e controllati: prima alto/basso alternato, poi incroci orizzontali.", sets: ["2m Vert", "2m Orizz"], rest: 60, anim: "arms", met: 2.8, minPerSet: 2 },
+      { id: 3, title: "3. Squat a Corpo Libero", meta: "1 serie × 12 rip · Rec. 60s", note: "Avvicinamento articolare: talloni ben appoggiati a terra, schiena neutra.", sets: ["Serie 1 (12)"], rest: 60, anim: "squat", met: 5.0, minPerSet: 0.75 },
+      { id: 4, title: "4. Squat con Bilanciere (20 kg)", meta: "3 serie × 10–12 rip · Rec. 90s", note: "Bilanciere sui trapezi, scendere fino al parallelo senza curvare la schiena.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "barbell_squat", met: 5.2, minPerSet: 0.8 },
+      { id: 5, title: "5. Spinte Sopra la Testa (20 kg)", meta: "3 serie × 10 rip · Rec. 90s", note: "Partenza dalle spalle, addome contratto e glutei stretti per proteggere i lombari.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "press", met: 4.5, minPerSet: 0.75 },
+      { id: 6, title: "6. Curl Bicipiti Manubri (10 kg)", meta: "3 serie × 10 rip/braccio · Rec. 60s", note: "Gomiti fermi vicino ai fianchi, salita controllata senza dondolare.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 60, anim: "curl", met: 4.2, minPerSet: 0.8 },
+      { id: 7, title: "7. Addome: Ginocchia al Petto", meta: "3 serie × 12 rip · Rec. 45s", note: "Zona lombare sempre aderente al pavimento durante la distensione.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_tuck", met: 3.8, minPerSet: 0.75 },
+      { id: 8, title: "8. Addome: Gomito-Ginocchio", meta: "3 serie × 10 rip/lato · Rec. 45s", note: "Movimento lento e alternato (bicycle), senza tirare il collo.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_bike", met: 4.0, minPerSet: 0.75 },
+      { id: 9, title: "9. Cyclette Defaticamento", meta: "15 min · Ritmo blando", note: "Pedalata leggera per favorire il recupero circolatorio.", sets: ["15 min"], rest: 0, anim: "bike", met: 4.8, minPerSet: 15 }
+    ]
+  },
+  2: {
+    name: "Sett. 2", focus: "+ Volume",
+    dailyTarget: 7500, weeklyTarget: 52500,
+    exercises: [
+      { id: 1, title: "1. Cyclette Riscaldamento", meta: "15 min · Rec. 60s", note: "Ritmo leggermente più vivace rispetto alla settimana 1.", sets: ["15 min"], rest: 60, anim: "bike", met: 5.8, minPerSet: 15 },
+      { id: 2, title: "2. Mobilità Braccia", meta: "2 min verticali + 2 min incroci · Rec. 60s", note: "Ampiezza massima delle spalle, respirazione regolare.", sets: ["2m Vert", "2m Orizz"], rest: 60, anim: "arms", met: 2.8, minPerSet: 2 },
+      { id: 3, title: "3. Squat a Corpo Libero", meta: "1 serie × 15 rip · Rec. 60s", note: "Riscaldamento profondo delle anche e ginocchia.", sets: ["Serie 1 (15)"], rest: 60, anim: "squat", met: 5.0, minPerSet: 0.9 },
+      { id: 4, title: "4. Squat con Bilanciere (20 kg)", meta: "3 serie × 15 rip · Rec. 90s", note: "Stesso carico della Sett. 1 ma aumentiamo le ripetizioni a 15 per serie.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "barbell_squat", met: 5.4, minPerSet: 1.0 },
+      { id: 5, title: "5. Spinte Sopra la Testa (20 kg)", meta: "3 serie × 12 rip · Rec. 90s", note: "+2 ripetizioni per serie mantenendo controllo totale in discesa.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "press", met: 4.7, minPerSet: 0.9 },
+      { id: 6, title: "6. Curl Bicipiti Manubri (10 kg)", meta: "3 serie × 12 rip/braccio · Rec. 60s", note: "+2 ripetizioni per braccio, contrazione di 1 secondo in alto.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 60, anim: "curl", met: 4.4, minPerSet: 0.95 },
+      { id: 7, title: "7. Addome: Ginocchia al Petto", meta: "3 serie × 15 rip · Rec. 45s", note: "Esecuzione lenta, espira quando porti le ginocchia al petto.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_tuck", met: 4.0, minPerSet: 0.9 },
+      { id: 8, title: "8. Addome: Gomito-Ginocchio", meta: "3 serie × 12 rip/lato · Rec. 45s", note: "Aumenta il controllo nella rotazione del busto.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_bike", met: 4.2, minPerSet: 0.9 },
+      { id: 9, title: "9. Cyclette Defaticamento", meta: "20 min · Ritmo medio-leggero", note: "Saliamo a 20 minuti finali per incrementare il dispendio calorico.", sets: ["20 min"], rest: 0, anim: "bike", met: 5.0, minPerSet: 20 }
+    ]
+  },
+  3: {
+    name: "Sett. 3", focus: "+ Carico",
+    dailyTarget: 8500, weeklyTarget: 59500,
+    exercises: [
+      { id: 1, title: "1. Cyclette Riscaldamento", meta: "12 min · Rec. 60s", note: "12 minuti a resistenza media per attivare subito senza togliere forza ai pesi.", sets: ["12 min"], rest: 60, anim: "bike", met: 6.0, minPerSet: 12 },
+      { id: 2, title: "2. Mobilità Braccia", meta: "2 min verticali + 2 min incroci · Rec. 60s", note: "Prepara le spalle all'aumento di carico con il bilanciere.", sets: ["2m Vert", "2m Orizz"], rest: 60, anim: "arms", met: 2.8, minPerSet: 2 },
+      { id: 3, title: "3. Squat a Corpo Libero", meta: "1 serie × 15 rip · Rec. 60s", note: "Controllo della discesa in 2 secondi.", sets: ["Serie 1 (15)"], rest: 60, anim: "squat", met: 5.0, minPerSet: 0.9 },
+      { id: 4, title: "4. Squat con Bilanciere (24–25 kg)", meta: "3 serie × 12 rip · Rec. 90s", note: "Aumenta il bilanciere di 4–5 kg totali scendendo a 12 ripetizioni curate.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "barbell_squat", met: 5.8, minPerSet: 0.9 },
+      { id: 5, title: "5. Spinte Sopra la Testa (22–24 kg)", meta: "3 serie × 10 rip · Rec. 90s", note: "Piccolo incremento di carico (+2/4 kg), pausa breve sulle spalle tra le rip.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "press", met: 5.0, minPerSet: 0.85 },
+      { id: 6, title: "6. Curl Bicipiti Manubri (12 kg)", meta: "3 serie × 10 rip/braccio · Rec. 60s", note: "Passa a 12 kg per braccio (o resta a 10 kg con discesa molto lenta in 3 sec).", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 60, anim: "curl", met: 4.8, minPerSet: 0.85 },
+      { id: 7, title: "7. Addome: Ginocchia al Petto", meta: "3 serie × 18 rip · Rec. 45s", note: "Non appoggiare i talloni a terra tra una ripetizione e l'altra.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_tuck", met: 4.2, minPerSet: 1.0 },
+      { id: 8, title: "8. Addome: Gomito-Ginocchio", meta: "3 serie × 15 rip/lato · Rec. 45s", note: "Mantieni tensione costante sull'addome.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_bike", met: 4.4, minPerSet: 1.0 },
+      { id: 9, title: "9. Cyclette Defaticamento", meta: "20 min · Ritmo medio", note: "Mantieni una cadenza costante per 20 minuti.", sets: ["20 min"], rest: 0, anim: "bike", met: 5.2, minPerSet: 20 }
+    ]
+  },
+  4: {
+    name: "Sett. 4", focus: "Consolidamento",
+    dailyTarget: 9000, weeklyTarget: 63000,
+    exercises: [
+      { id: 1, title: "1. Cyclette Riscaldamento", meta: "15 min · Rec. 60s", note: "Riscaldamento completo con resistenza media.", sets: ["15 min"], rest: 60, anim: "bike", met: 6.0, minPerSet: 15 },
+      { id: 2, title: "2. Mobilità Braccia", meta: "2 min verticali + 2 min incroci · Rec. 60s", note: "Scioglimento articolare completo.", sets: ["2m Vert", "2m Orizz"], rest: 60, anim: "arms", met: 2.8, minPerSet: 2 },
+      { id: 3, title: "3. Squat a Corpo Libero", meta: "1 serie × 15 rip · Rec. 60s", note: "Attivazione profonda prima delle 4 serie allenanti.", sets: ["Serie 1 (15)"], rest: 60, anim: "squat", met: 5.0, minPerSet: 0.9 },
+      { id: 4, title: "4. Squat con Bilanciere (24–25 kg)", meta: "4 serie × 12 rip · Rec. 90s", note: "Aggiungiamo la 4ª serie allenante: massimo stimolo metabolico.", sets: ["Serie 1", "Serie 2", "Serie 3", "Serie 4"], rest: 90, anim: "barbell_squat", met: 5.8, minPerSet: 0.9 },
+      { id: 5, title: "5. Spinte Sopra la Testa (22–24 kg)", meta: "3 serie × 12 rip · Rec. 90s", note: "Consolida le 12 ripetizioni con il nuovo carico.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 90, anim: "press", met: 5.2, minPerSet: 0.95 },
+      { id: 6, title: "6. Curl Bicipiti Manubri (12 kg)", meta: "3 serie × 12 rip/braccio · Rec. 60s", note: "12 ripetizioni pulite per braccio.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 60, anim: "curl", met: 5.0, minPerSet: 0.95 },
+      { id: 7, title: "7. Addome: Ginocchia al Petto", meta: "3 serie × 20 rip · Rec. 45s", note: "Raggiunto il target completo di 3×20 con pieno controllo lombare.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_tuck", met: 4.3, minPerSet: 1.1 },
+      { id: 8, title: "8. Addome: Gomito-Ginocchio", meta: "3 serie × 15 rip/lato · Rec. 45s", note: "Esecuzione fluida e controllata.", sets: ["Serie 1", "Serie 2", "Serie 3"], rest: 45, anim: "abs_bike", met: 4.5, minPerSet: 1.0 },
+      { id: 9, title: "9. Cyclette Defaticamento", meta: "25 min · Resistenza leggera/media", note: "25 minuti finali per massimizzare il consumo grassi.", sets: ["25 min"], rest: 0, anim: "bike", met: 5.3, minPerSet: 25 }
+    ]
+  }
+};
+
+// --- STATO PERSISTENTE PER SETTIMANA ---
+let currentWeek = Number(localStorage.getItem("cristiano_active_week") || 1);
+let userWeight = Number(localStorage.getItem("cristiano_weight") || 90);
+
+function getWeekData(w) {
+  const def = { sets: {}, dailySteps: 0, archivedSteps: 0, sessionsDone: 0, totalWorkoutKcal: 0 };
+  try {
+    return Object.assign(def, JSON.parse(localStorage.getItem(`cristiano_data_w${w}`) || "{}"));
+  } catch (e) { return def; }
+}
+
+function saveWeekData(w, data) {
+  localStorage.setItem(`cristiano_data_w${w}`, JSON.stringify(data));
+}
+
+function selectWeek(w) {
+  currentWeek = w;
+  localStorage.setItem("cristiano_active_week", w);
+  stopTimer();
+  render();
+}
+
+function changeWeight() {
+  const val = prompt("Inserisci il peso attuale (kg):", userWeight);
+  const parsed = parseFloat(val);
+  if (parsed && parsed >= 40 && parsed <= 200) {
+    userWeight = parsed;
+    localStorage.setItem("cristiano_weight", userWeight);
+    render();
+  }
+}
+
+function setSteps(val) {
+  const data = getWeekData(currentWeek);
+  data.dailySteps = Math.max(0, Math.round(Number(val) || 0));
+  saveWeekData(currentWeek, data);
+  render();
+}
+
+function adjustSteps(delta) {
+  const data = getWeekData(currentWeek);
+  setSteps(data.dailySteps + delta);
+}
+
+function archiveTodaySteps() {
+  const data = getWeekData(currentWeek);
+  if (data.dailySteps <= 0) return;
+  data.archivedSteps += data.dailySteps;
+  data.dailySteps = 0;
+  saveWeekData(currentWeek, data);
+  playTone(659.25, 0.15);
+  render();
+}
+
+function resetWeeklySteps() {
+  const data = getWeekData(currentWeek);
+  data.archivedSteps = 0;
+  saveWeekData(currentWeek, data);
+  render();
+}
+
+function completeSession() {
+  const weekCfg = WEEKS[currentWeek];
+  const data = getWeekData(currentWeek);
+  let burned = 0;
+  weekCfg.exercises.forEach(ex => {
+    const doneCount = ex.sets.filter((_, i) => data.sets[`${ex.id}_${i}`]).length;
+    burned += getSetKcal(ex) * doneCount;
+  });
+  if (burned === 0) {
+    alert("Spunta almeno un esercizio prima di registrare la seduta!");
+    return;
+  }
+  data.sessionsDone += 1;
+  data.totalWorkoutKcal += Math.round(burned);
+  data.sets = {};
+  saveWeekData(currentWeek, data);
+  playAlarmEnd();
+  alert(`Seduta #${data.sessionsDone} della ${weekCfg.name} salvata (${Math.round(burned)} kcal)! Scheda pronta per il prossimo allenamento.`);
+  render();
+}
+
+function resetCurrentSession() {
+  const data = getWeekData(currentWeek);
+  data.sets = {};
+  saveWeekData(currentWeek, data);
+  stopTimer();
+  render();
+}
+
+// --- MOTORE AUDIO WEB AUDIO API ---
+let audioCtx = null;
+let soundEnabled = true;
+
+function unlockAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, duration, delay = 0, type = "sine") {
+  if (!soundEnabled) return;
+  unlockAudio();
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.35, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.03);
+}
+
+function playCountdownBeep() { playTone(660, 0.12, 0, "triangle"); }
+function playAlarmEnd() {
+  playTone(880, 0.18, 0, "sine");
+  playTone(1174.66, 0.35, 0.22, "sine");
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("soundToggle");
+  btn.textContent = soundEnabled ? "Audio ON" : "Audio OFF";
+  btn.classList.toggle("muted", !soundEnabled);
+  if (soundEnabled) playTone(784, 0.12);
+}
+
+// --- WAKE LOCK ---
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+});
+
+function getSetKcal(ex) {
+  return ex.met * userWeight * (ex.minPerSet / 60);
+}
+
+function getSVG(type) {
+  const s = 'stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"';
+  const b = 'stroke="#f59e0b" stroke-width="6" stroke-linecap="round"';
+  if (type === "bike") {
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="45" cy="85" r="22" stroke="#334155" stroke-width="4" fill="none"/>
+      <circle cx="85" cy="85" r="14" stroke="#334155" stroke-width="4" fill="none"/>
+      <line x1="45" y1="85" x2="70" y2="55" stroke="#64748b" stroke-width="4"/>
+      <circle cx="65" cy="25" r="8" fill="#38bdf8"/>
+      <line x1="65" y1="35" x2="55" y2="62" ${s}/>
+      <line x1="63" y1="42" x2="78" y2="52" ${s}/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 45 85" to="360 45 85" dur="1.4s" repeatCount="indefinite"/>
+        <line x1="45" y1="85" x2="45" y2="68" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="45" cy="68" r="3" fill="#f59e0b"/>
+      </g>
+    </svg>`;
+  }
+  if (type === "arms") {
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="60" cy="25" r="9" fill="#38bdf8"/>
+      <line x1="60" y1="36" x2="60" y2="75" ${s}/>
+      <line x1="60" y1="75" x2="48" y2="110" ${s}/>
+      <line x1="60" y1="75" x2="72" y2="110" ${s}/>
+      <line x1="60" y1="45" x2="32" y2="25" ${s}>
+        <animate attributeName="y2" values="20;70;20" dur="1.4s" repeatCount="indefinite"/>
+      </line>
+      <line x1="60" y1="45" x2="88" y2="70" ${s}>
+        <animate attributeName="y2" values="70;20;70" dur="1.4s" repeatCount="indefinite"/>
+      </line>
+    </svg>`;
+  }
+  if (type === "squat" || type === "barbell_squat") {
+    const bar = type === "barbell_squat" ? `<line x1="25" y1="42" x2="95" y2="42" ${b}><animate attributeName="y1" values="42;64;42" dur="2.2s" repeatCount="indefinite"/><animate attributeName="y2" values="42;64;42" dur="2.2s" repeatCount="indefinite"/></line>` : "";
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="60" cy="24" r="9" fill="#38bdf8">
+        <animate attributeName="cy" values="24;46;24" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <line x1="60" y1="35" x2="60" y2="70" ${s}>
+        <animate attributeName="y1" values="35;57;35" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="70;86;70" dur="2.2s" repeatCount="indefinite"/>
+      </line>
+      <polyline points="60,70 48,90 52,112" ${s}>
+        <animate attributeName="points" values="60,70 50,90 52,112; 60,86 35,86 52,112; 60,70 50,90 52,112" dur="2.2s" repeatCount="indefinite"/>
+      </polyline>
+      <polyline points="60,70 72,90 68,112" ${s}>
+        <animate attributeName="points" values="60,70 70,90 68,112; 60,86 85,86 68,112; 60,70 70,90 68,112" dur="2.2s" repeatCount="indefinite"/>
+      </polyline>
+      ${bar}
+    </svg>`;
+  }
+  if (type === "press") {
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="60" cy="30" r="8" fill="#38bdf8"/>
+      <line x1="60" y1="40" x2="60" y2="78" ${s}/>
+      <line x1="60" y1="78" x2="50" y2="112" ${s}/>
+      <line x1="60" y1="78" x2="70" y2="112" ${s}/>
+      <polyline points="60,46 40,42 40,42" ${s}>
+        <animate attributeName="points" values="60,46 42,52 40,40; 60,46 42,28 40,14; 60,46 42,52 40,40" dur="2s" repeatCount="indefinite"/>
+      </polyline>
+      <polyline points="60,46 80,42 80,42" ${s}>
+        <animate attributeName="points" values="60,46 78,52 80,40; 60,46 78,28 80,14; 60,46 78,52 80,40" dur="2s" repeatCount="indefinite"/>
+      </polyline>
+      <line x1="22" y1="40" x2="98" y2="40" ${b}>
+        <animate attributeName="y1" values="40;14;40" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="40;14;40" dur="2s" repeatCount="indefinite"/>
+      </line>
+    </svg>`;
+  }
+  if (type === "curl") {
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="55" cy="24" r="9" fill="#38bdf8"/>
+      <line x1="55" y1="35" x2="55" y2="75" ${s}/>
+      <line x1="55" y1="75" x2="48" y2="112" ${s}/>
+      <line x1="55" y1="75" x2="64" y2="112" ${s}/>
+      <polyline points="55,44 58,66 78,66" ${s}>
+        <animate attributeName="points" values="55,44 58,66 62,84; 55,44 58,66 74,45; 55,44 58,66 62,84" dur="1.8s" repeatCount="indefinite"/>
+      </polyline>
+      <circle cx="62" cy="84" r="5" fill="#f59e0b">
+        <animate attributeName="cx" values="62;74;62" dur="1.8s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="84;45;84" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 120 120">
+    <line x1="10" y1="95" x2="110" y2="95" stroke="#334155" stroke-width="4"/>
+    <circle cx="28" cy="82" r="8" fill="#38bdf8"/>
+    <line x1="36" y1="86" x2="68" y2="86" ${s}/>
+    <polyline points="68,86 88,86 108,86" ${s}>
+      <animate attributeName="points" values="68,86 88,86 108,86; 68,86 54,62 72,62; 68,86 88,86 108,86" dur="2s" repeatCount="indefinite"/>
+    </polyline>
+    <line x1="42" y1="86" x2="32" y2="70" ${s}>
+      <animate attributeName="x2" values="32;52;32" dur="2s" repeatCount="indefinite"/>
+    </line>
+  </svg>`;
+}
+
+function render() {
+  const weekCfg = WEEKS[currentWeek];
+  const data = getWeekData(currentWeek);
+
+  // Header & Tabs
+  document.getElementById("weightLabel").textContent = userWeight;
+  document.getElementById("weekFocusLabel").textContent = `${weekCfg.name} · ${weekCfg.focus}`;
+  document.querySelector(".badge").textContent = `${userWeight} KG ✎`;
+
+  document.getElementById("weekTabs").innerHTML = [1, 2, 3, 4].map(w => {
+    const wInfo = WEEKS[w];
+    const wSaved = getWeekData(w);
+    return `
+      <button class="week-tab ${w === currentWeek ? 'active' : ''}" onclick="selectWeek(${w})">
+        ${wInfo.name}
+        <span class="week-sub">${wSaved.sessionsDone > 0 ? wSaved.sessionsDone + ' sed.' : wInfo.focus}</span>
+      </button>
+    `;
+  }).join("");
+
+  // Passi
+  document.getElementById("stepsInput").value = data.dailySteps;
+  document.getElementById("stepsTitle").textContent = `Passi Giornalieri (Min. ${weekCfg.dailyTarget.toLocaleString("it-IT")})`;
+  document.getElementById("weeklyTargetLabel").textContent = `${weekCfg.weeklyTarget.toLocaleString("it-IT")} passi`;
+  document.getElementById("dailyTargetSub").textContent = `Oggi vs Minimo (${weekCfg.dailyTarget.toLocaleString("it-IT")})`;
+  document.getElementById("weeklyTargetNum").textContent = weekCfg.weeklyTarget.toLocaleString("it-IT");
+
+  const km = (data.dailySteps * 0.00077).toFixed(1);
+  const stepsKcal = Math.round(data.dailySteps * 0.053 * (userWeight / 90));
+  document.getElementById("stepsKm").textContent = `${km} km`;
+  document.getElementById("stepsKcal").textContent = `${stepsKcal} kcal`;
+
+  const dPct = Math.min(100, Math.round((data.dailySteps / weekCfg.dailyTarget) * 100));
+  document.getElementById("dailyPct").textContent = `${dPct}%`;
+  document.getElementById("dailyBar").style.width = `${dPct}%`;
+
+  const currentWeeklyTotal = data.archivedSteps + data.dailySteps;
+  const wPct = Math.min(100, Math.round((currentWeeklyTotal / weekCfg.weeklyTarget) * 100));
+  document.getElementById("weeklyStepsText").textContent = currentWeeklyTotal.toLocaleString("it-IT");
+  document.getElementById("weeklyPct").textContent = `${wPct}%`;
+  document.getElementById("weeklyBar").style.width = `${wPct}%`;
+
+  const adviceEl = document.getElementById("stepsAdvice");
+  if (data.dailySteps === 0) {
+    adviceEl.textContent = `Target ${weekCfg.name}: almeno ${weekCfg.dailyTarget.toLocaleString("it-IT")} passi/giorno (${weekCfg.weeklyTarget.toLocaleString("it-IT")}/settimana).`;
+  } else if (data.dailySteps < weekCfg.dailyTarget) {
+    const missing = weekCfg.dailyTarget - data.dailySteps;
+    adviceEl.textContent = `Mancano ${missing.toLocaleString("it-IT")} passi al minimo di oggi: mantieni completa la cyclette finale.`;
+  } else {
+    adviceEl.textContent = `Obiettivo passi di oggi raggiunto! Se superi i ${(weekCfg.dailyTarget + 2500).toLocaleString("it-IT")} passi, riduci la cyclette finale di 5 min.`;
+  }
+
+  // Lista Esercizi
+  let workoutBurned = 0;
+  document.getElementById("list").innerHTML = weekCfg.exercises.map(ex => {
+    const doneCount = ex.sets.filter((_, i) => data.sets[`${ex.id}_${i}`]).length;
+    const allDone = doneCount === ex.sets.length;
+    const setKcal = getSetKcal(ex);
+    const exTotalKcal = Math.round(setKcal * ex.sets.length);
+    workoutBurned += setKcal * doneCount;
+
+    return `
+      <div class="card ${allDone ? 'done' : ''}">
+        <div class="card-header">
+          <div>
+            <div class="step-title">${ex.title}</div>
+            <div class="step-meta">${ex.meta}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="step-kcal">~${exTotalKcal} kcal</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">${doneCount}/${ex.sets.length}</div>
+          </div>
+        </div>
+        <p class="step-note">${ex.note}</p>
+        <div class="anim-box">${getSVG(ex.anim)}</div>
+        <div class="sets-row">
+          ${ex.sets.map((s, idx) => {
+            const k = `${ex.id}_${idx}`;
+            const checked = !!data.sets[k];
+            return `<button class="set-btn ${checked ? 'checked' : ''}" onclick="toggleSet('${k}', ${ex.rest})">${checked ? '✓ ' : ''}${s}</button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const wKcalRounded = Math.round(workoutBurned);
+  document.getElementById("kcalWorkout").textContent = wKcalRounded;
+  document.getElementById("kcalGrandTotal").textContent = wKcalRounded + stepsKcal;
+
+  // Storico 4 Settimane
+  document.getElementById("historyList").innerHTML = [1, 2, 3, 4].map(w => {
+    const wInfo = WEEKS[w];
+    const wSaved = getWeekData(w);
+    const totSteps = wSaved.archivedSteps + wSaved.dailySteps;
+    const totStepsKcal = Math.round(totSteps * 0.053 * (userWeight / 90));
+    return `
+      <div class="history-row">
+        <div>
+          <strong style="color:${w === currentWeek ? 'var(--accent)' : 'var(--text)'};">${wInfo.name} (${wInfo.focus})</strong>
+          <div style="color:var(--muted); font-size:0.75rem;">${wSaved.sessionsDone} sedute · ${totSteps.toLocaleString("it-IT")} passi</div>
+        </div>
+        <div style="text-align:right;">
+          <strong style="color:var(--success);">${(wSaved.totalWorkoutKcal + totStepsKcal).toLocaleString("it-IT")} kcal</strong>
+          <div style="color:var(--muted); font-size:0.72rem;">pesi: ${wSaved.totalWorkoutKcal} kcal</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleSet(key, restSec) {
+  unlockAudio();
+  requestWakeLock();
+  const data = getWeekData(currentWeek);
+  data.sets[key] = !data.sets[key];
+  saveWeekData(currentWeek, data);
+  if (data.sets[key]) {
+    playTone(523.25, 0.08);
+    if (restSec > 0) startTimer(restSec);
+  }
+  render();
+}
+
+let interval = null;
+function startTimer(sec) {
+  unlockAudio();
+  requestWakeLock();
+  clearInterval(interval);
+  let rem = sec;
+  const display = document.getElementById("timer");
+  display.classList.remove("ending");
+  updateTimerUI(rem);
+
+  interval = setInterval(() => {
+    rem--;
+    updateTimerUI(rem);
+    if (rem > 0 && rem <= 3) {
+      display.classList.add("ending");
+      playCountdownBeep();
+    }
+    if (rem <= 0) {
+      clearInterval(interval);
+      display.classList.remove("ending");
+      playAlarmEnd();
+      if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(interval);
+  const display = document.getElementById("timer");
+  display.classList.remove("ending");
+  display.textContent = "00:00";
+}
+
+function updateTimerUI(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  document.getElementById("timer").textContent = `${m}:${s}`;
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Piano Cristiano">
+  <title>Piano Alimentare Cristiano - Budget Calorie</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162032;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --blue: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+    }
+    header {
+      padding: 16px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+    }
+    h1 { font-size: 1.18rem; margin: 0; }
+    .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .target-pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin: 12px 0;
+    }
+    .day-tab {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid #1e293b;
+      padding: 8px 2px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 46px;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+    }
+    .day-tab.over-limit {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+    .day-tab.over-limit.active {
+      background: var(--danger);
+      color: #fff;
+    }
+    .day-badges {
+      display: block;
+      font-size: 0.65rem;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .summary-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 10px 0 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .kpi-box {
+      background: var(--card);
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .kpi-box.highlight-box {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+    .kpi-box.alarm-box {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      animation: pulseBorder 1.4s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: #ef4444; }
+      50% { border-color: #fca5a5; }
+    }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .bar-track {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 100%;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .alarm-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1.5px solid var(--danger);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 12px 0 0;
+      line-height: 1.4;
+    }
+    .alarm-banner.visible { display: block; }
+    .coach-alert {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin: 10px 0 12px;
+      line-height: 1.4;
+    }
+    .coach-alert.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .meal-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border: 1px solid #1e293b;
+    }
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .meal-title { font-size: 1rem; font-weight: 700; }
+    .meal-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .option-btn:last-child { margin-bottom: 0; }
+    .option-btn.selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent);
+    }
+    .option-btn.selected.pizza-opt {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--warn);
+    }
+    .opt-name { font-size: 0.85rem; font-weight: 600; }
+    .opt-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .opt-meta {
+      text-align: right;
+      white-space: nowrap;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .extras-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .extra-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .extra-chip.active {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+    .week-summary {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 18px 0 36px;
+    }
+    .week-summary h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); }
+    .ws-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ws-line:last-child { border-bottom: none; }
+    .day-mini-table {
+      margin-top: 10px;
+      border-top: 1px solid #1e293b;
+      padding-top: 8px;
+    }
+    .day-mini-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 5px 0;
+    }
+    .reset-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: #1e293b;
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Piano Cristiano (180×90 kg)</h1>
+    <div class="sub">Quanto manca al tetto massimo giornaliero</div>
+  </div>
+  <span class="target-pill" onclick="changeMaxKcal()" title="Tocca per modificare il limite">Max 2.200 kcal ✎</span>
+</header>
+
+<div class="day-tabs" id="dayTabs"></div>
+
+<div class="summary-bar">
+  <div class="kpi-grid">
+    <div class="kpi-box highlight-box" id="remBox">
+      <div class="kpi-val" id="remVal" style="color:var(--accent);">2.200</div>
+      <div class="kpi-lbl" id="remLabel">Mancano al Max</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val" id="kcalVal" style="color:var(--blue);">0</div>
+      <div class="kpi-lbl">Già Assunte</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-val" id="maxVal" style="color:var(--text);">2.200</div>
+      <div class="kpi-lbl">Tetto Massimo</div>
+    </div>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="remBar"></div></div>
+</div>
+
+<div class="alarm-banner" id="alarmBanner"></div>
+<div class="coach-alert" id="coachBox"></div>
+
+<div id="mealsContainer"></div>
+
+<div class="week-summary">
+  <h3>Bilancio Settimanale (7 Giorni)</h3>
+  <div class="ws-line">
+    <span>Budget settimanale residuo:</span>
+    <strong id="weekRemTotal">0 kcal</strong>
+  </div>
+  <div class="ws-line">
+    <span>Media giornaliera / Max:</span>
+    <strong id="avgKcal">0 / 2.200 kcal</strong>
+  </div>
+  <div class="ws-line">
+    <span>Proteine oggi / Pizze sett.:</span>
+    <strong id="protPizzaLine">0g · 0 / 2 pizze</strong>
+  </div>
+  <div class="day-mini-table" id="weekBreakdown"></div>
+  <button class="reset-btn" onclick="resetWeek()">Azzera Settimana</button>
+</div>
+
+<script>
+const DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+let MAX_KCAL = Number(localStorage.getItem("cristiano_max_kcal") || 2200);
+
+function changeMaxKcal() {
+  const val = prompt("Imposta le calorie massime giornaliere da non superare:", MAX_KCAL);
+  const parsed = parseInt(val, 10);
+  if (parsed && parsed >= 1400 && parsed <= 3500) {
+    MAX_KCAL = parsed;
+    localStorage.setItem("cristiano_max_kcal", MAX_KCAL);
+    render();
+  }
+}
+
+const MEALS = [
+  {
+    id: "colazione", title: "1. Colazione", badge: "Mattina",
+    options: [
+      { id: "c_tram_nut", name: "Triangolo di tramezzino con poca Nutella", desc: "1 fetta pane tramezzino divisa a triangolo + velo di Nutella (~12-15g)", kcal: 195, prot: 4 },
+      { id: "c_toast", name: "Toast salato alla piastra", desc: "2 fette pancarrè/pane + 50-60g prosciutto cotto/crudo + 1 sottiletta", kcal: 370, prot: 22 },
+      { id: "c_panino", name: "Panino piccolo (60g) con Affettato magro", desc: "50-60g bresaola / fesa di tacchino / crudo sgrassato", kcal: 310, prot: 20 },
+      { id: "c_dolce", name: "Fetta di crostata o ciambellone + Tè / Spremuta", desc: "Porzione casalinga (60g) senza crema né panna", kcal: 340, prot: 5 },
+      { id: "c_zero", name: "Salta colazione (Solo acqua / tè senza zucchero)", desc: "0 kcal (lascia tutto il budget per merenda, pranzo e cena)", kcal: 0, prot: 0 }
+    ]
+  },
+  {
+    id: "spuntini", title: "2. Merenda Metà Mattina + Pomeriggio", badge: "Bar / Lavoro",
+    options: [
+      { id: "s_bar_salato", name: "Bar metà mattina: Tramezzino salato + Acqua", desc: "Prosciutto cotto/crudo o tonno (no maionese)", kcal: 210, prot: 11 },
+      { id: "s_bar_pizzetta", name: "Bar metà mattina: 1 Pizzetta sfoglia piccola / Spremuta", desc: "1 pezzo solo, senza aggiunta di dolci", kcal: 240, prot: 5 },
+      { id: "s_bar_dolce", name: "Bar metà mattina: Cornetto / Brioche (sgarro mattutino)", desc: "Molti zuccheri e grassi: riduce molto il budget per la sera", kcal: 410, prot: 6 },
+      { id: "s_salato", name: "Panino piccolo con Affettato + 1 Frutto", desc: "Ottimo prima dell'allenamento serale", kcal: 350, prot: 19 },
+      { id: "s_light", name: "Solo 1 Frutto o Spremuta (giorno pizza)", desc: "Risparmia calorie per la pizza serale", kcal: 100, prot: 1 },
+      { id: "s_zero", name: "Nessuna merenda", desc: "0 kcal", kcal: 0, prot: 0 }
+    ]
+  },
+  {
+    id: "pranzo", title: "3. Pranzo (Incognita Fuori Casa Lun–Ven)", badge: "Chiave",
+    options: [
+      { id: "p_primo", name: "Fuori: Primo piatto (Pasta / Risotto)", desc: "Piatto normale al bar/ristorante senza bis", kcal: 680, prot: 20, type: "carb" },
+      { id: "p_panino", name: "Fuori: Panino / Piadina / Tramezzini", desc: "Pasto veloce fuori casa", kcal: 650, prot: 26, type: "carb" },
+      { id: "p_secondo", name: "Fuori/Casa: Secondo + Verdura + 1 panino", desc: "Carne/pesce + contorno + poco pane", kcal: 560, prot: 45, type: "prot" },
+      { id: "p_light", name: "Compensazione Pizza: Secondo magro + Verdura", desc: "Petto di pollo / tonno / carne magra + insalata (no pane/pasta)", kcal: 420, prot: 44, type: "light" },
+      { id: "p_dom", name: "Sab/Dom: Pasta a casa (100g) + Secondo leggero", desc: "Pranzo completo del weekend", kcal: 780, prot: 36, type: "carb" }
+    ]
+  },
+  {
+    id: "cena", title: "4. Cena (Casa o Sera Pizza)", badge: "Bilanciamento",
+    options: [
+      { id: "d_prot", name: "Casa (Anti-pasta): Secondo 200g + Verdura", desc: "Carne/pesce + verdura + 1 cucchiaio olio (NO pane)", kcal: 520, prot: 48 },
+      { id: "d_bil", name: "Casa (Completa): Secondo + Verdura + 50g Pane", desc: "Da usare se resta abbastanza budget calorico", kcal: 680, prot: 50 },
+      { id: "d_pizza_ok", name: "🍕 Sera Pizza (Margherita / Bresaola / Prosciutto)", desc: "1 pizza standard senza fritti né dolce", kcal: 920, prot: 38, isPizza: true },
+      { id: "d_pizza_heavy", name: "🍕 Sera Pizza Ricca (4 Formaggi / Salsiccia / Patatine)", desc: "Pizza molto calorica", kcal: 1200, prot: 42, isPizza: true }
+    ]
+  }
+];
+
+const EXTRAS = [
+  { id: "e_bibita", label: "+ Bibita zuccherata/Birra (180 kcal)", kcal: 180 },
+  { id: "e_dolce", label: "+ Dolce / Gelato (280 kcal)", kcal: 280 },
+  { id: "e_fritti", label: "+ Patatine / Fritti (300 kcal)", kcal: 300 },
+  { id: "e_pane", label: "+ Pane extra a cena (160 kcal)", kcal: 160 }
+];
+
+let activeDay = 0;
+let weekLog = JSON.parse(localStorage.getItem("cristiano_diet_v8") || "{}");
+
+function getDayData(d) {
+  return weekLog[d] || { colazione: "c_tram_nut", spuntini: "s_bar_salato", pranzo: d < 5 ? "p_primo" : "p_dom", cena: "d_prot", extras: [] };
+}
+
+function saveDayData(d, obj) {
+  weekLog[d] = obj;
+  localStorage.setItem("cristiano_diet_v8", JSON.stringify(weekLog));
+}
+
+function selectOption(mealId, optId) {
+  const d = getDayData(activeDay);
+  d[mealId] = optId;
+  saveDayData(activeDay, d);
+  render();
+}
+
+function toggleExtra(extId) {
+  const d = getDayData(activeDay);
+  d.extras = d.extras || [];
+  if (d.extras.includes(extId)) {
+    d.extras = d.extras.filter(x => x !== extId);
+  } else {
+    d.extras.push(extId);
+  }
+  saveDayData(activeDay, d);
+  render();
+}
+
+function resetWeek() {
+  weekLog = {};
+  localStorage.removeItem("cristiano_diet_v8");
+  render();
+}
+
+function calcDayStats(dIdx) {
+  const d = getDayData(dIdx);
+  let kcal = 0, prot = 0, isPizza = false, lunchType = "";
+  MEALS.forEach(m => {
+    const chosen = m.options.find(o => o.id === d[m.id]) || m.options[0];
+    kcal += chosen.kcal;
+    prot += chosen.prot;
+    if (chosen.isPizza) isPizza = true;
+    if (m.id === "pranzo") lunchType = chosen.type || "";
+  });
+  (d.extras || []).forEach(eid => {
+    const ex = EXTRAS.find(x => x.id === eid);
+    if (ex) kcal += ex.kcal;
+  });
+  const remaining = MAX_KCAL - kcal;
+  return { kcal, remaining, prot, isPizza, lunchType, cenaId: d.cena, spuntId: d.spuntini };
+}
+
+function render() {
+  document.querySelector(".target-pill").textContent = `Max ${MAX_KCAL.toLocaleString("it-IT")} kcal ✎`;
+
+  let totWeekKcal = 0;
+  let pizzaDays = 0;
+  const allStats = [];
+  for (let i = 0; i < 7; i++) {
+    const st = calcDayStats(i);
+    allStats.push(st);
+    totWeekKcal += st.kcal;
+    if (st.isPizza) pizzaDays++;
+  }
+
+  // Tabs giorni
+  document.getElementById("dayTabs").innerHTML = DAYS.map((name, idx) => {
+    const st = allStats[idx];
+    const isOver = st.remaining < 0;
+    const icons = `${st.isPizza ? '🍕' : ''}${isOver ? '⚠️' : ''}`;
+    return `
+      <button class="day-tab ${idx === activeDay ? 'active' : ''} ${isOver ? 'over-limit' : ''}" onclick="activeDay=${idx};render();">
+        ${name}
+        <span class="day-badges">${icons || '&nbsp;'}</span>
+      </button>
+    `;
+  }).join("");
+
+  const cur = allStats[activeDay];
+  const isOver = cur.remaining < 0;
+
+  // Riquadro principale: QUANTO MANCA
+  const remBox = document.getElementById("remBox");
+  const remVal = document.getElementById("remVal");
+  const remLabel = document.getElementById("remLabel");
+
+  if (isOver) {
+    remBox.classList.remove("highlight-box");
+    remBox.classList.add("alarm-box");
+    remVal.textContent = cur.remaining.toLocaleString("it-IT");
+    remVal.style.color = "#fca5a5";
+    remLabel.textContent = "Sforato di";
+  } else {
+    remBox.classList.remove("alarm-box");
+    remBox.classList.add("highlight-box");
+    remVal.textContent = cur.remaining.toLocaleString("it-IT");
+    remVal.style.color = cur.remaining <= 200 ? "var(--warn)" : "var(--accent)";
+    remLabel.textContent = "Mancano al Max";
+  }
+
+  document.getElementById("kcalVal").textContent = cur.kcal.toLocaleString("it-IT");
+  document.getElementById("maxVal").textContent = MAX_KCAL.toLocaleString("it-IT");
+
+  // Barra a scalare (più mangi, più si svuota il budget residuo)
+  const remPct = isOver ? 100 : Math.max(4, Math.round((cur.remaining / MAX_KCAL) * 100));
+  const bar = document.getElementById("remBar");
+  bar.style.width = `${remPct}%`;
+  bar.style.background = isOver ? "var(--danger)" : (cur.remaining <= 200 ? "var(--warn)" : "var(--accent)");
+
+  // ALLARME SFORAMENTO
+  const alarmBanner = document.getElementById("alarmBanner");
+  if (isOver) {
+    const excess = Math.abs(cur.remaining);
+    alarmBanner.classList.add("visible");
+    alarmBanner.textContent = `🚨 ALLARME (${DAYS[activeDay]}): hai superato il tetto massimo di ${excess} kcal! Domani cerca di lasciare almeno ${excess} kcal di margine per compensare.`;
+  } else {
+    alarmBanner.classList.remove("visible");
+  }
+
+  // Suggerimento pratico su cosa ci sta ancora nel budget
+  const coach = document.getElementById("coachBox");
+  coach.classList.remove("warn");
+  if (isOver && cur.isPizza) {
+    coach.classList.add("warn");
+    coach.textContent = "💡 Hai sforato per via della pizza: nei giorni di pizza scegli a pranzo 'Secondo magro + Verdura' ed evita bibite/fritti.";
+  } else if (isOver) {
+    coach.classList.add("warn");
+    coach.textContent = "💡 Budget esaurito: prova a togliere gli extra o il pane a cena per rientrare sotto il limite.";
+  } else if (cur.remaining < 550 && cur.cenaId !== "d_pizza_ok" && cur.cenaId !== "d_pizza_heavy") {
+    coach.textContent = `⏳ Ti restano ${cur.remaining} kcal: perfette per una cena leggera (secondo magro + verdura senza pane).`;
+  } else {
+    coach.textContent = `✓ Hai ancora ${cur.remaining.toLocaleString("it-IT")} kcal disponibili prima di raggiungere il limite (${cur.prot}g proteine).`;
+  }
+
+  const dData = getDayData(activeDay);
+  document.getElementById("mealsContainer").innerHTML = MEALS.map(m => `
+    <div class="meal-card">
+      <div class="meal-header">
+        <span class="meal-title">${m.title}</span>
+        <span class="meal-badge">${m.badge}</span>
+      </div>
+      ${m.options.map(opt => {
+        const sel = dData[m.id] === opt.id;
+        return `
+          <button class="option-btn ${sel ? 'selected' : ''} ${opt.isPizza ? 'pizza-opt' : ''}" onclick="selectOption('${m.id}', '${opt.id}')">
+            <div>
+              <div class="opt-name">${sel ? '✓ ' : ''}${opt.name}</div>
+              <div class="opt-desc">${opt.desc}</div>
+            </div>
+            <div class="opt-meta">${opt.kcal} kcal<br><span style="color:var(--muted); font-weight:500;">${opt.prot}g prot</span></div>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `).join("") + `
+    <div class="meal-card">
+      <div class="meal-header">
+        <span class="meal-title">5. Extra / Sgarri della giornata</span>
+        <span class="meal-badge">Incidono molto</span>
+      </div>
+      <div class="extras-row">
+        ${EXTRAS.map(ex => {
+          const active = (dData.extras || []).includes(ex.id);
+          return `<button class="extra-chip ${active ? 'active' : ''}" onclick="toggleExtra('${ex.id}')">${ex.label}</button>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  // Bilancio settimanale a scalare
+  const avg = Math.round(totWeekKcal / 7);
+  const weekMaxTot = MAX_KCAL * 7;
+  const weekRem = weekMaxTot - totWeekKcal;
+
+  const wRemEl = document.getElementById("weekRemTotal");
+  if (weekRem >= 0) {
+    wRemEl.textContent = `Mancano ${weekRem.toLocaleString("it-IT")} kcal al tetto`;
+    wRemEl.style.color = "var(--accent)";
+  } else {
+    wRemEl.textContent = `Sforato di ${Math.abs(weekRem).toLocaleString("it-IT")} kcal 🚨`;
+    wRemEl.style.color = "var(--danger)";
+  }
+
+  document.getElementById("avgKcal").textContent = `${avg.toLocaleString("it-IT")} / ${MAX_KCAL.toLocaleString("it-IT")} kcal`;
+  document.getElementById("protPizzaLine").textContent = `${cur.prot}g oggi · ${pizzaDays} / 2 pizze`;
+
+  document.getElementById("weekBreakdown").innerHTML = DAYS.map((name, idx) => {
+    const st = allStats[idx];
+    const neg = st.remaining < 0;
+    const statusText = neg
+      ? `sforato di ${Math.abs(st.remaining)} 🚨`
+      : `mancano ${st.remaining}`;
+    return `
+      <div class="day-mini-row" onclick="activeDay=${idx};render();">
+        <span><strong>${name}</strong> ${st.isPizza ? '🍕' : ''}</span>
+        <span style="color:var(--muted);">${st.kcal} kcal</span>
+        <strong style="color:${neg ? 'var(--danger)' : 'var(--accent)'};">${statusText}</strong>
+      </div>
+    `;
+  }).join("");
+}
+
+render();
+</script>
+</body>
+</html>
